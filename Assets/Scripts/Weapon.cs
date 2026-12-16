@@ -7,12 +7,14 @@ public class Weapon : MonoBehaviour
     [SerializeField] Transform bulletTransform;
 
     float shotCooldown;
+    public float shotRecoil;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //Cooldown time between shots. 
         shotCooldown = 1 / weaponSO.fireRate;
+        shotRecoil = weaponSO.recoil;
     }
 
     // Update is called once per frame

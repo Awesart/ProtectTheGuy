@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: StarterWeaponSO
   m_EditorClassIdentifier: Assembly-CSharp::WeaponSO
   fireRate: 10
+  recoil: 0.01

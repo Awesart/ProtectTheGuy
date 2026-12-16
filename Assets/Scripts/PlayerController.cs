@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
 {
@@ -31,7 +32,8 @@ public class PlayerController : MonoBehaviour
         fireCanceled = context.canceled;
     }
 
-    private void UpdateMousePos(Vector3 pivotPos, float radius)
+    //TODO: Can refactor this into the bulletTransformObj
+    private void CalculateBulletPos(Vector3 pivotPos, float radius)
     {
         mouse = Mouse.current;
         Vector3 mousePos = mouse.position.value;
@@ -44,6 +46,10 @@ public class PlayerController : MonoBehaviour
 
         bulletSpawnTransform.position = (Vector2)(pivotPos) + mouseDir.normalized * radius;
 
+        float Angle = Vector2.Angle(worldMousePoint, pivotPos);
+
+        Debug.Log(Angle);
+
         Debug.DrawLine(pivotPos, worldMousePoint);
     }
 
@@ -51,12 +57,7 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
 
-        UpdateMousePos(transform.position, playerData.bulletSpawnRad);
-
-        if (fireClicked && !fireCanceled)
-        {
-            weapon.Shoot();
-        }
+        CalculateBulletPos(transform.position, playerData.bulletSpawnRad);
         
         if (moveInput != Vector2.zero)
         {
@@ -67,7 +68,14 @@ public class PlayerController : MonoBehaviour
             displacement = Vector2.zero;
         }
 
-            transform.Translate(displacement);
+        if (fireClicked && !fireCanceled)
+        {
+            weapon.Shoot();
+            displacement -= mouseDirSO.vector * weapon.shotRecoil;
+        }
+
+
+        transform.Translate(displacement);
     }
 
 

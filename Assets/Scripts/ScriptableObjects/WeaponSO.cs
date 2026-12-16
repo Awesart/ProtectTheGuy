@@ -4,4 +4,5 @@ using UnityEngine;
 public class WeaponSO : ScriptableObject
 {
     public float fireRate;
+    public float recoil;
 }
