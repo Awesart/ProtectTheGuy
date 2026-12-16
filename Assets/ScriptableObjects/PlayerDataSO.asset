@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: PlayerDataSO
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDataSO
   moveSpeed: 7.96
+  bulletSpawnRad: 1
