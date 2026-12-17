@@ -7,13 +7,15 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] PlayerDataSO playerData;
     [SerializeField] Vector2ChannelSO mouseDirSO;
+    [SerializeField] Vector2ChannelSO mousePosSO; 
     [SerializeField] Transform bulletSpawnTransform;
     [SerializeField] Weapon weapon;
 
-    Mouse mouse;
+    public Mouse mouse;
     Vector2 moveInput;
     Vector2 displacement;
     [SerializeField] bool fireClicked, fireCanceled;
+    bool flipped;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -39,16 +41,13 @@ public class PlayerController : MonoBehaviour
         Vector3 mousePos = mouse.position.value;
 
         var worldMousePoint = Camera.main.ScreenToWorldPoint(mousePos);
+        mousePosSO.vector = worldMousePoint;
 
         //Had to normalize the vector between the mouse and the object
         Vector2 mouseDir = worldMousePoint - pivotPos;
-        mouseDirSO.vector = mouseDir.normalized;
+        mouseDirSO.vector = mouseDir;
 
         bulletSpawnTransform.position = (Vector2)(pivotPos) + mouseDir.normalized * radius;
-
-        float Angle = Vector2.Angle(worldMousePoint, pivotPos);
-
-        Debug.Log(Angle);
 
         Debug.DrawLine(pivotPos, worldMousePoint);
     }
@@ -58,7 +57,20 @@ public class PlayerController : MonoBehaviour
     {
 
         CalculateBulletPos(transform.position, playerData.bulletSpawnRad);
-        
+
+        if (mouseDirSO.vector.x < 0 && !flipped)
+        {
+            
+            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+            flipped = true;
+        }
+
+        if (flipped && mouseDirSO.vector.normalized.x > 0)
+        {
+            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+            flipped = false;
+        }
+
         if (moveInput != Vector2.zero)
         {
             displacement = moveInput.normalized * playerData.moveSpeed * Time.deltaTime;
@@ -70,8 +82,8 @@ public class PlayerController : MonoBehaviour
 
         if (fireClicked && !fireCanceled)
         {
-            weapon.Shoot();
-            displacement -= mouseDirSO.vector * weapon.shotRecoil;
+            weapon.Attack();
+            displacement -= mouseDirSO.vector.normalized * weapon.shotRecoil;
         }
 
 
